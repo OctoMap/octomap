@@ -852,17 +852,39 @@ namespace octomap {
     root = new NODE();
     readNodesRecurs(root, s);
 
+    if (s.fail()) {
+      OCTOMAP_ERROR_STR("Error reading tree data, aborting.");
+      delete root;
+      root = NULL;
+      return s;
+    }
+
     tree_size = calcNumNodes();  // compute number of nodes
     return s;
   }
 
   template <class NODE,class I>
-  std::istream& OcTreeBaseImpl<NODE,I>::readNodesRecurs(NODE* node, std::istream &s) {
+  std::istream& OcTreeBaseImpl<NODE,I>::readNodesRecurs(NODE* node, std::istream &s, unsigned int depth) {
+
+    // a tree built through the API is never deeper than tree_depth, so reject
+    // deeper data here instead of recursing without a limit
+    if (depth > this->tree_depth) {
+      OCTOMAP_ERROR_STR("Error reading tree: node depth " << depth
+                        << " exceeds tree depth " << this->tree_depth);
+      s.setstate(std::ios::failbit);
+      return s;
+    }
 
     node->readData(s);
 
     char children_char;
     s.read((char*)&children_char, sizeof(char));
+
+    if (s.fail()) {
+      OCTOMAP_ERROR_STR("Error reading tree: unexpected end of data");
+      return s;
+    }
+
     std::bitset<8> children ((unsigned long long) children_char);
 
     //std::cout << "read: " << node->getValue() << " "
@@ -872,7 +894,9 @@ namespace octomap {
     for (unsigned int i=0; i<8; i++) {
       if (children[i] == 1){
         NODE* newNode = createNodeChild(node, i);
-        readNodesRecurs(newNode, s);
+        readNodesRecurs(newNode, s, depth + 1);
+        if (s.fail())
+          return s;
       }
     }
 
