@@ -943,6 +943,16 @@ namespace octomap {
 
     this->root = new NODE();
     this->readBinaryNode(s, this->root);
+
+    if (s.fail()) {
+      OCTOMAP_ERROR_STR("Error reading binary tree data, aborting.");
+      delete this->root;
+      this->root = NULL;
+      this->tree_size = 0;
+      this->size_changed = true;
+      return s;
+    }
+
     this->size_changed = true;
     this->tree_size = OcTreeBaseImpl<NODE,AbstractOccupancyOcTree>::calcNumNodes();  // compute number of nodes
     return s;
@@ -957,14 +967,28 @@ namespace octomap {
   }
 
   template <class NODE>
-  std::istream& OccupancyOcTreeBase<NODE>::readBinaryNode(std::istream &s, NODE* node){
+  std::istream& OccupancyOcTreeBase<NODE>::readBinaryNode(std::istream &s, NODE* node, unsigned int depth){
 
     assert(node);
+
+    // a tree built through the API is never deeper than tree_depth, so reject
+    // deeper data here instead of recursing without a limit
+    if (depth > this->tree_depth) {
+      OCTOMAP_ERROR_STR("Error reading binary tree: node depth " << depth
+                        << " exceeds tree depth " << this->tree_depth);
+      s.setstate(std::ios::failbit);
+      return s;
+    }
 
     char child1to4_char;
     char child5to8_char;
     s.read((char*)&child1to4_char, sizeof(char));
     s.read((char*)&child5to8_char, sizeof(char));
+
+    if (s.fail()) {
+      OCTOMAP_ERROR_STR("Error reading binary tree: unexpected end of data");
+      return s;
+    }
 
     std::bitset<8> child1to4 ((unsigned long long) child1to4_char);
     std::bitset<8> child5to8 ((unsigned long long) child5to8_char);
@@ -1018,7 +1042,9 @@ namespace octomap {
       if (this->nodeChildExists(node, i)) {
         NODE* child = this->getNodeChild(node, i);
         if (fabs(child->getLogOdds() + 200.)<1e-3) {
-          readBinaryNode(s, child);
+          readBinaryNode(s, child, depth + 1);
+          if (s.fail())
+            return s;
           child->setLogOdds(child->getMaxChildLogOdds());
         }
       } // end if child exists

@@ -419,8 +419,9 @@ namespace octomap {
      *
      * This will set the log_odds_occupancy value of
      * all leaves to either free or occupied.
+     * @param depth current depth of node, used to reject data deeper than tree_depth
      */
-    std::istream& readBinaryNode(std::istream &s, NODE* node);
+    std::istream& readBinaryNode(std::istream &s, NODE* node, unsigned int depth = 0);
 
     /**
      * Write node to binary stream (max-likelihood value),
