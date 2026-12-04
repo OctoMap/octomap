@@ -521,7 +521,7 @@ namespace octomap {
     void calcNumNodesRecurs(NODE* node, size_t& num_nodes) const;
     
     /// recursive call of readData()
-    std::istream& readNodesRecurs(NODE*, std::istream &s);
+    std::istream& readNodesRecurs(NODE*, std::istream &s, unsigned int depth = 0);
     
     /// recursive call of writeData()
     std::ostream& writeNodesRecurs(const NODE*, std::ostream &s) const;
