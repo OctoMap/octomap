@@ -31,15 +31,22 @@ static string deepTextTree(unsigned int levels) {
 }
 
 int main() {
-  // far deeper than any real tree (tree_depth is 16)
-  const unsigned int levels = 500000;
-
+  // deeper than any real tree (tree_depth is 16)
+  OcTree dummyTree(0.42);
+  const unsigned int levels = dummyTree.getTreeDepth()+1;  
+  
   std::cerr << "Testing deeply nested .bt data...\n";
   {
-    istringstream in(deepBinaryTree(levels));
     OcTree tree(0.1);
+    istringstream in(deepBinaryTree(levels));
     EXPECT_FALSE(tree.readBinary(in));
     EXPECT_EQ(tree.size(), 0);
+  }
+  {
+    OcTree tree(0.1);
+    const unsigned int correctLevels = tree.getTreeDepth(); // default depth is 16
+    istringstream in(deepBinaryTree(correctLevels));
+    EXPECT_TRUE(tree.readBinary(in));
   }
 
   std::cerr << "Testing deeply nested .ot data...\n";
