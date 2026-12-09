@@ -31,6 +31,9 @@ target_link_libraries(test_bbx octomap)
 add_executable(test_delete_root test_delete_root.cpp)
 target_link_libraries(test_delete_root octomap)
 
+add_executable(test_register_tree_type test_register_tree_type.cpp)
+target_link_libraries(test_register_tree_type octomap)
+
 # CTest tests below
 
 add_executable(unit_tests unit_tests.cpp)
@@ -62,6 +65,7 @@ add_test(NAME test_mapcollection
 )
 add_test(NAME test_color_tree COMMAND test_color_tree)
 add_test(NAME test_delete_root COMMAND test_delete_root)
+add_test(NAME test_register_tree_type COMMAND test_register_tree_type)
 add_test(NAME test_bbx COMMAND test_bbx)
 
 set_tests_properties(ReadGraph PROPERTIES DEPENDS InsertScan)
