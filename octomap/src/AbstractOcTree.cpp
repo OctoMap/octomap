@@ -107,8 +107,14 @@ namespace octomap {
     AbstractOcTree* tree = createTree(id, res);
 
     if (tree){
-      if (size > 0)
+      if (size > 0) {
         tree->readData(s);
+        if (s.fail()) {
+          OCTOMAP_ERROR_STR("Error reading octree data, aborting.");
+          delete tree;
+          return NULL;
+        }
+      }
 
       OCTOMAP_DEBUG_STR("Done ("<< tree->size() << " nodes)");
     }
