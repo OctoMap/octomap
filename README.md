@@ -19,7 +19,7 @@ API documentation:
   https://octomap.github.io/octomap/doc/
   
 Build status: 
-  [![Build Status](https://travis-ci.org/OctoMap/octomap.png?branch=devel)](https://travis-ci.org/OctoMap/octomap)
+  [![Build Status](https://github.com/OctoMap/octomap/actions/workflows/cmake-multi-platform.yml/badge.svg?branch=devel)](https://github.com/OctoMap/octomap/actions/workflows/cmake-multi-platform.yml)
   
 Report bugs and request features in our tracker:
   https://github.com/OctoMap/octomap/issues
