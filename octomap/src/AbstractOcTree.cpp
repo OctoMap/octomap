@@ -36,6 +36,8 @@
 #include <octomap/OcTree.h>
 #include <octomap/CountingOcTree.h>
 
+#include <typeinfo>
+
 
 namespace octomap {
   AbstractOcTree::AbstractOcTree(){
@@ -203,7 +205,23 @@ namespace octomap {
   }
 
   void AbstractOcTree::registerTreeType(AbstractOcTree* tree){
-    classIDMapping()[tree->getTreeType()] = tree;
+    std::map<std::string, AbstractOcTree*>& mapping = classIDMapping();
+    std::map<std::string, AbstractOcTree*>::iterator it =
+        mapping.find(tree->getTreeType());
+    if (it == mapping.end()) {
+      mapping[tree->getTreeType()] = tree;
+    } else if (typeid(*it->second) != typeid(*tree)) {
+      // A different class claiming an already registered ID would silently
+      // hijack deserialization of that ID, so keep the first registration.
+      OCTOMAP_ERROR_STR("Octree class ID \"" << tree->getTreeType()
+                        << "\" is already registered for a different class, "
+                           "ignoring duplicate registration");
+      delete tree;
+    } else if (it->second != tree) {
+      // Re-registering the same class (e.g. its static initializer running
+      // in more than one shared library) is harmless and keeps the original.
+      delete tree;
+    }
   }
 
 
