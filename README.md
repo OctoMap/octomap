@@ -47,14 +47,15 @@ only compile the library, run:
     cmake ..
     make
   
-To compile the complete package, run:
+To compile the complete package, run these commands from the repository root:
 
+    mkdir -p build
     cd build
     cmake ..
     make
   
-Binaries and libs will end up in the directories `bin` and `lib` of the
-top-level directory where you started the build.
+Binaries and libraries are written to the build tree. For example, the
+complete build places the OctoMap tools in `build/octomap/`.
 
 Alternatively, you can build and install octomap using [vcpkg](https://github.com/Microsoft/vcpkg/) dependency manager:
 
