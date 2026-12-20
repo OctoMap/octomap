@@ -8,8 +8,8 @@ Octovis is a visualization tool and library for OctoMap.
 It is distributed under the GPL license (see "LICENSE.txt").
 
 Octovis is based on [QGLViewer](http://www.libqglviewer.com/), distributed under the 
-[GPL license](src/extern/QGLViewer/LICENSE) with an [exception by the author]
-(octovis/src/extern/QGLViewer/GPL_EXCEPTION).
+[GPL license](src/extern/QGLViewer/LICENCE) with an
+[exception by the author](src/extern/QGLViewer/GPL_EXCEPTION).
 
 
 LINUX
