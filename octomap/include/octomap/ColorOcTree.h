@@ -66,7 +66,18 @@ namespace octomap {
   public:
     ColorOcTreeNode() : OcTreeNode() {}
 
-    ColorOcTreeNode(const ColorOcTreeNode& rhs) : OcTreeNode(rhs), color(rhs.color) {}
+    ColorOcTreeNode(const ColorOcTreeNode& rhs) : OcTreeNode() {
+      copyData(rhs);
+      // The base copy constructor would slice the color data off child nodes.
+      if (rhs.children != NULL) {
+        allocChildren();
+        for (unsigned int i = 0; i < 8; ++i) {
+          const ColorOcTreeNode* child = static_cast<const ColorOcTreeNode*>(rhs.children[i]);
+          if (child != NULL)
+            children[i] = new ColorOcTreeNode(*child);
+        }
+      }
+    }
 
     bool operator==(const ColorOcTreeNode& rhs) const{
       return (rhs.value == value && rhs.color == color);
