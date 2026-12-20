@@ -95,6 +95,10 @@ int main(int argc, char** argv) {
   delete tree;
 
   ofstream f(outputFilename.c_str(), ofstream::out);
+  if (!f) {
+    OCTOMAP_ERROR_STR("Could not open " << outputFilename << " for writing.");
+    return 1;
+  }
   f << "# .PCD v0.7" << endl
     << "VERSION 0.7" << endl
     << "FIELDS x y z" << endl
@@ -106,9 +110,13 @@ int main(int argc, char** argv) {
     << "VIEWPOINT 0 0 0 0 0 0 1" << endl
     << "POINTS " << pcl.size() << endl
     << "DATA ascii" << endl;
-  for (size_t i = 0; i < pcl.size(); i++)
-      f << pcl[i].x() << " " << pcl[i].y() << " " << pcl[i].z() << endl;
+  for (size_t i = 0; i < pcl.size() && f; i++)
+    f << pcl[i].x() << " " << pcl[i].y() << " " << pcl[i].z() << endl;
   f.close();
+  if (!f) {
+    OCTOMAP_ERROR_STR("Error writing to " << outputFilename);
+    return 1;
+  }
   
   return 0;
 }

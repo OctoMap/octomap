@@ -52,6 +52,11 @@ add_test(NAME test_raycasting COMMAND test_raycasting)
 add_test(NAME test_io COMMAND test_io
                               ${PROJECT_SOURCE_DIR}/share/data/geb079.bt
 )
+add_test(NAME octree2pointcloud_output_directory
+         COMMAND octree2pointcloud ${PROJECT_SOURCE_DIR}/share/data/geb079.bt
+                                   ${CMAKE_CURRENT_BINARY_DIR}
+)
+set_tests_properties(octree2pointcloud_output_directory PROPERTIES WILL_FAIL TRUE)
 add_test(NAME test_pruning COMMAND test_pruning)
 add_test(NAME test_iterators COMMAND test_iterators
                                      ${PROJECT_SOURCE_DIR}/share/data/geb079.bt
