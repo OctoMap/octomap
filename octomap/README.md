@@ -14,15 +14,21 @@ REQUIREMENTS
 
 * For only the octomap library: cmake and a regular build environment (gcc)
 * For HTML documentation: doxygen (optional)
-* For the viewer octovis: Qt4, OpenGL, QGLViewer (optional)
+* The optional octovis viewer requires OpenGL, Qt 5 or Qt 6, and QGLViewer.
+  You can use the system or bundled copy of QGLViewer.
 
 
-Skip to WINDOWS for tips on compilation under Windows. You can install all dependencies on Ubuntu by running:
+Skip to WINDOWS for tips on compilation under Windows.
 
-    sudo apt-get install cmake doxygen libqt4-dev libqt4-opengl-dev libqglviewer-dev-qt4
-       
-(Note: for older releases of Ubuntu you need to exchange the last package name with `libqglviewer-qt4-dev`)
-       
+On Ubuntu, install CMake and Doxygen as follows.
+
+    sudo apt-get update
+    sudo apt-get install cmake doxygen
+
+The Ubuntu CI builds use the following packages for octovis with Qt 5.
+
+    sudo apt-get install libqglviewer-dev-qt5 libqt5opengl5-dev
+
 INSTALLATION
 ------------
  
@@ -159,7 +165,7 @@ Last tested with MSVC 2013 and 2015 (Community Edition).
 Instead of building the complete distribution (octomap, octovis, and dynamicEDT3D)
 you can only build octomap by proceeding as described above but in the `octomap`
 subdirectory. This can help you getting started when there are problems with
-octovis and Qt4.
+octovis and Qt.
 
 As verification, you can run the unit tests in Visual Studio by building the
 `RUN_TESTS` project or by using ctest on the command prompt:
