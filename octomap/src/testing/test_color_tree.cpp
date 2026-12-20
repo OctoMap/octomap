@@ -77,6 +77,12 @@ int main(int /*argc*/, char** /*argv*/) {
 
   EXPECT_TRUE(tree == *read_color_tree);
 
+  // A deep copy must preserve occupancy and color at every depth.
+  {
+    ColorOcTree copy(*read_color_tree);
+    EXPECT_TRUE(copy == *read_color_tree);
+  }
+
  
   {
     cout << "Performing some queries:" << endl;
