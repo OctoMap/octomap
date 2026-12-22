@@ -16,6 +16,19 @@ using namespace std;
 using namespace octomap;
 using namespace octomath;
 
+template <class Tree>
+void checkMetricBounds(Tree& tree, const point3d& minimum, const point3d& maximum) {
+  double actual_min[3], actual_max[3], actual_size[3];
+  tree.getMetricMin(actual_min[0], actual_min[1], actual_min[2]);
+  tree.getMetricMax(actual_max[0], actual_max[1], actual_max[2]);
+  tree.getMetricSize(actual_size[0], actual_size[1], actual_size[2]);
+  for (unsigned int axis = 0; axis < 3; ++axis) {
+    EXPECT_FLOAT_EQ(actual_min[axis], minimum(axis));
+    EXPECT_FLOAT_EQ(actual_max[axis], maximum(axis));
+    EXPECT_FLOAT_EQ(actual_size[axis], maximum(axis) - minimum(axis));
+  }
+}
+
 int main(int argc, char** argv) {
 
   if (argc != 2){
@@ -297,7 +310,40 @@ int main(int argc, char** argv) {
         
 
     // ------------------------------------------------------------
-  }  else if (test_name == "StampedTree") {
+  } else if (test_name == "OcTreeSwapContent" || test_name == "OcTreeSwapContentEmpty") {
+    OcTree first(0.25), second(0.25);
+    first.updateNode(point3d(1.125f, 2.125f, 3.125f), true);
+    first.updateNode(point3d(2.125f, 4.125f, 6.125f), true);
+    const point3d first_min(1.0f, 2.0f, 3.0f);
+    const point3d first_max(2.25f, 4.25f, 6.25f);
+    point3d second_min(0.0f, 0.0f, 0.0f), second_max(0.0f, 0.0f, 0.0f);
+    if (test_name == "OcTreeSwapContent") {
+      second.updateNode(point3d(-8.875f, -6.875f, -4.875f), true);
+      second.updateNode(point3d(-6.875f, -4.875f, -2.875f), false);
+      second_min = point3d(-9.0f, -7.0f, -5.0f);
+      second_max = point3d(-6.75f, -4.75f, -2.75f);
+    }
+    const OcTree original_first(first), original_second(second);
+    checkMetricBounds(first, first_min, first_max);
+    checkMetricBounds(second, second_min, second_max);
+
+    first.swapContent(second);
+    EXPECT_TRUE(first == original_second);
+    EXPECT_TRUE(second == original_first);
+    checkMetricBounds(static_cast<const OcTree&>(first), second_min, second_max);
+    checkMetricBounds(static_cast<const OcTree&>(second), first_min, first_max);
+    checkMetricBounds(first, second_min, second_max);
+    checkMetricBounds(second, first_min, first_max);
+
+    second.swapContent(first);
+    checkMetricBounds(static_cast<const OcTree&>(first), first_min, first_max);
+    checkMetricBounds(static_cast<const OcTree&>(second), second_min, second_max);
+    checkMetricBounds(first, first_min, first_max);
+    checkMetricBounds(second, second_min, second_max);
+    first.swapContent(first);
+    EXPECT_TRUE(first == original_first);
+    checkMetricBounds(first, first_min, first_max);
+  } else if (test_name == "StampedTree") {
     OcTreeStamped stamped_tree (0.05);
     // fill tree
     for (int x=-20; x<20; x++) 

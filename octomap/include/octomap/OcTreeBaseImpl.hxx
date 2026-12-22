@@ -119,6 +119,9 @@ namespace octomap {
     size_t this_size = this->tree_size;
     this->tree_size = other.tree_size;
     other.tree_size = this_size;
+
+    size_changed = true;
+    other.size_changed = true;
   }
 
   template <class NODE,class I>
