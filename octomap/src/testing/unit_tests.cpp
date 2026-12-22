@@ -141,6 +141,23 @@ int main(int argc, char** argv) {
   // ray casting is now in "test_raycasting.cpp"
 
   // ------------------------------------------------------------
+  } else if (test_name == "ComputeRayKeys") {
+    OcTree tree (0.05);
+    KeyRay ray;
+    // squared length underflows in float: the ray must stop at the neighbouring cell
+    point3d origin (0.0f, 0.0f, 0.0f);
+    point3d end (-8.8e-44f, 3.8e-37f, 0.0f);
+    EXPECT_TRUE (tree.computeRayKeys(origin, end, ray));
+    EXPECT_EQ ((int) ray.size(), 1);
+    EXPECT_TRUE (*ray.begin() == tree.coordToKey(origin));
+    // more cells than KeyRay holds: fail instead of writing past its end
+    EXPECT_FALSE (tree.computeRayKeys(point3d(-1600, -1600, -1600), point3d(1600, 1600, 1600), ray));
+    EXPECT_TRUE (ray.size() < ray.sizeMax());
+    // an ordinary ray is unchanged
+    EXPECT_TRUE (tree.computeRayKeys(point3d(0.01f, 0.01f, 0.01f), point3d(1.01f, 0.01f, 0.01f), ray));
+    EXPECT_EQ ((int) ray.size(), 20);
+
+  // ------------------------------------------------------------
   // insert scan test
   // insert graph node test
   // write graph test

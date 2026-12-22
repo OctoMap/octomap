@@ -600,7 +600,10 @@ namespace octomap {
     // Initialization phase -------------------------------------------------------
 
     point3d direction = (end - origin);
-    float length = (float) direction.norm();
+    // squared length in double: in float it underflows to 0 for tiny vectors, and dividing by it gives inf/NaN
+    float length = (float) sqrt((double) direction.x() * direction.x()
+                              + (double) direction.y() * direction.y()
+                              + (double) direction.z() * direction.z());
     direction /= length; // normalize vector
 
     int    step[3];
@@ -675,7 +678,11 @@ namespace octomap {
         }
       }
 
-      assert ( ray.size() < ray.sizeMax() - 1);
+      if (ray.size() >= ray.sizeMax() - 1) {
+        OCTOMAP_WARNING_STR("ray ( " << origin << " -> " << end << ") is longer than KeyRay can hold ("
+                            << ray.sizeMax() << " keys) in computeRayKeys");
+        return false;
+      }
 
     } // end while
 
