@@ -75,5 +75,6 @@ add_test(NAME test_color_tree COMMAND test_color_tree)
 add_test(NAME test_delete_root COMMAND test_delete_root)
 add_test(NAME test_register_tree_type COMMAND test_register_tree_type)
 add_test(NAME test_bbx COMMAND test_bbx)
+add_test(NAME UnknownLeafCenters COMMAND unit_tests UnknownLeafCenters)
 
 set_tests_properties(ReadGraph PROPERTIES DEPENDS InsertScan)
