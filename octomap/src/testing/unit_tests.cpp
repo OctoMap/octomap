@@ -343,6 +343,46 @@ int main(int argc, char** argv) {
     EXPECT_FLOAT_EQ (0.025, p_inv.y());
     EXPECT_FLOAT_EQ (0.025, p_inv.z());
 
+  } else if (test_name == "UnknownLeafCenters") {
+    OcTree tree(0.1);
+    point3d_list centers;
+
+    // single-cell box on an empty tree: that cell is unknown
+    tree.getUnknownLeafCenters(centers, point3d(0.05f, 0.05f, 0.05f),
+                               point3d(0.05f, 0.05f, 0.05f));
+    EXPECT_EQ(centers.size(), 1u);
+    EXPECT_FLOAT_EQ(centers.front().x(), 0.05f);
+    EXPECT_FLOAT_EQ(centers.front().y(), 0.05f);
+    EXPECT_FLOAT_EQ(centers.front().z(), 0.05f);
+    centers.clear();
+
+    // flat 2x1x1 box
+    tree.getUnknownLeafCenters(centers, point3d(0.05f, 0.05f, 0.05f),
+                               point3d(0.15f, 0.05f, 0.05f));
+    EXPECT_EQ(centers.size(), 2u);
+    centers.clear();
+
+    // 2x2x2 box: all eight centers, including the pmin corner
+    tree.getUnknownLeafCenters(centers, point3d(0.05f, 0.05f, 0.05f),
+                               point3d(0.15f, 0.15f, 0.15f));
+    EXPECT_EQ(centers.size(), 8u);
+    centers.clear();
+
+    // a known cell is excluded, the other seven remain
+    tree.updateNode(point3d(0.05f, 0.05f, 0.05f), true);
+    tree.getUnknownLeafCenters(centers, point3d(0.05f, 0.05f, 0.05f),
+                               point3d(0.15f, 0.15f, 0.15f));
+    EXPECT_EQ(centers.size(), 7u);
+    for (point3d_list::const_iterator it = centers.begin();
+         it != centers.end(); ++it) {
+      EXPECT_FALSE(it->x() == 0.05f && it->y() == 0.05f && it->z() == 0.05f);
+    }
+    centers.clear();
+
+    // inverted box returns nothing
+    tree.getUnknownLeafCenters(centers, point3d(0.15f, 0.15f, 0.15f),
+                               point3d(0.05f, 0.05f, 0.05f));
+    EXPECT_EQ(centers.size(), 0u);
   // ------------------------------------------------------------
   } else {
     std::cerr << "Invalid test name specified: " << test_name << std::endl;

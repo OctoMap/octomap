@@ -1085,35 +1085,29 @@ namespace octomap {
     if (depth == 0)
       depth = tree_depth;
 
-    point3d pmin_clamped = this->keyToCoord(this->coordToKey(pmin, depth), depth);
-    point3d pmax_clamped = this->keyToCoord(this->coordToKey(pmax, depth), depth);
-
-    float diff[3];
-    unsigned int steps[3];
-    float step_size = this->resolution * pow(2, tree_depth-depth);
-    for (int i=0;i<3;++i) {
-      diff[i] = pmax_clamped(i) - pmin_clamped(i);
-      steps[i] = static_cast<unsigned int>(floor(diff[i] / step_size));
-      //      std::cout << "bbx " << i << " size: " << diff[i] << " " << steps[i] << " steps\n";
+    // Keys of the cells containing pmin/pmax at the requested depth,
+    // adjusted to those cells' centers. Iterating keys (instead of
+    // stepping a float point) visits every cell in the box, including
+    // the pmin cell and boxes that are a single cell wide on an axis.
+    OcTreeKey key_min, key_max;
+    if (!this->coordToKeyChecked(pmin, depth, key_min)
+        || !this->coordToKeyChecked(pmax, depth, key_max)) {
+      return;
     }
 
-    point3d p = pmin_clamped;
-    NODE* res;
-    for (unsigned int x=0; x<steps[0]; ++x) {
-      p.x() += step_size;
-      for (unsigned int y=0; y<steps[1]; ++y) {
-        p.y() += step_size;
-        for (unsigned int z=0; z<steps[2]; ++z) {
-          //          std::cout << "querying p=" << p << std::endl;
-          p.z() += step_size;
-          res = this->search(p,depth);
-          if (res == NULL) {
-            node_centers.push_back(p);
+    const int stride = 1 << (tree_depth - depth);
+    OcTreeKey key;
+    for (int x = key_min[0]; x <= key_max[0]; x += stride) {
+      key[0] = static_cast<key_type>(x);
+      for (int y = key_min[1]; y <= key_max[1]; y += stride) {
+        key[1] = static_cast<key_type>(y);
+        for (int z = key_min[2]; z <= key_max[2]; z += stride) {
+          key[2] = static_cast<key_type>(z);
+          if (this->search(key, depth) == NULL) {
+            node_centers.push_back(this->keyToCoord(key, depth));
           }
         }
-        p.z() = pmin_clamped.z();
       }
-      p.y() = pmin_clamped.y();
     }
   }
 
