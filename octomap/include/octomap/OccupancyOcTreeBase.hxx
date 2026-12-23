@@ -573,7 +573,7 @@ namespace octomap {
 
     // There is 8 neighbouring sets
     // The current cube can be at any of the 8 vertex
-    int x_index[4][4] = {{1, 1, 0, 0}, {1, 1, 0, 0}, {0, 0 -1, -1}, {0, 0 -1, -1}};
+    int x_index[4][4] = {{1, 1, 0, 0}, {1, 1, 0, 0}, {0, 0, -1, -1}, {0, 0, -1, -1}};
     int y_index[4][4] = {{1, 0, 0, 1}, {0, -1, -1, 0}, {0, -1, -1, 0}, {1, 0, 0, 1}};
     int z_index[2][2] = {{0, 1}, {-1, 0}};
 
@@ -617,7 +617,7 @@ namespace octomap {
 
         // All vertices are occupied or free resulting in no normal
         if (edgeTable[cube_index] == 0)
-          return true;
+          continue;
 
         // No interpolation is done yet, we use vertexList in <MCTables.h>.
         for(int i = 0; triTable[cube_index][i] != -1; i += 3){
