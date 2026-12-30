@@ -52,11 +52,12 @@ int main(int /*argc*/, char** /*argv*/) {
   EXPECT_NEAR(end_point.y(), bbx_limit + resolution, eps);
   EXPECT_NEAR(end_point.z(), point1.z(), eps);
 
-  // Searching in the z-direction from the origin terminates at the max range.
+  // Searching in the z-direction from the origin terminates just outside the
+  // max range.
   ray_cast_ret = tree.castRay(origin, point3d(0.f, 0.f, 1.f), end_point);
   EXPECT_FALSE(ray_cast_ret);
   EXPECT_NEAR(end_point.x(), point2.x(), eps);
   EXPECT_NEAR(end_point.y(), point2.y(), eps);
-  EXPECT_NEAR(end_point.z(), origin.z() + maxrange, eps);
+  EXPECT_NEAR(end_point.z(), origin.z() + maxrange + resolution, eps);
   return 0;
 }

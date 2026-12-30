@@ -158,6 +158,37 @@ int main(int argc, char** argv) {
     EXPECT_EQ ((int) ray.size(), 20);
 
   // ------------------------------------------------------------
+  } else if (test_name == "MaxRangeEndpoint") {
+    const point3d origin (0.05f, 0.05f, 0.05f);
+    const point3d beyond_maxrange (5.05f, 0.05f, 0.05f);
+    const point3d maxrange_cell (2.05f, 0.05f, 0.05f);
+    const double maxrange = 2.0;
+    Pointcloud scan;
+    scan.push_back(beyond_maxrange);
+
+    OcTree ray_tree (0.1);
+    EXPECT_TRUE (ray_tree.insertRay(origin, beyond_maxrange, maxrange));
+    OcTreeNode* node = ray_tree.search(maxrange_cell);
+    EXPECT_TRUE (node);
+    EXPECT_FALSE (ray_tree.isNodeOccupied(node));
+
+    OcTree scan_tree (0.1);
+    scan_tree.insertPointCloud(scan, origin, maxrange);
+    EXPECT_TRUE (scan_tree == ray_tree);
+
+    OcTree bbx_tree (0.1);
+    bbx_tree.setBBXMin(point3d(-10.0f, -10.0f, -10.0f));
+    bbx_tree.setBBXMax(point3d(10.0f, 10.0f, 10.0f));
+    bbx_tree.useBBXLimit(true);
+    bbx_tree.insertPointCloud(scan, origin, maxrange);
+    EXPECT_TRUE (bbx_tree == ray_tree);
+
+    // a hit just beyond maxrange, but within the cell at maxrange, must not free that cell
+    OcTree hit_tree (0.1);
+    EXPECT_TRUE (hit_tree.insertRay(origin, point3d(2.08f, 0.05f, 0.05f), maxrange));
+    EXPECT_FALSE (hit_tree.search(maxrange_cell));
+
+  // ------------------------------------------------------------
   // insert scan test
   // insert graph node test
   // write graph test

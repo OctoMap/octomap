@@ -473,6 +473,12 @@ namespace octomap {
      */
     inline bool integrateMissOnRay(const point3d& origin, const point3d& end, bool lazy_eval = false);
 
+    /**
+     * Computes the free cells of a ray that is longer than maxrange. Includes the
+     * cell at maxrange, unless the measured end point lies in that same cell.
+     */
+    bool computeTruncatedRayKeys(const point3d& origin, const point3d& end, double maxrange, KeyRay& ray) const;
+
 
     // recursive calls ----------------------------
 
