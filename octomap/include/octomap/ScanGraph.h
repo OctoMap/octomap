@@ -36,6 +36,7 @@
 
 
 #include <string>
+#include <limits.h>
 #include <math.h>
 
 #include "Pointcloud.h"
@@ -178,7 +179,7 @@ namespace octomap {
     const_iterator end() const { return nodes.end(); }
 
     size_t size() const { return nodes.size(); }
-    size_t getNumPoints(unsigned int max_id = -1) const;
+    size_t getNumPoints(unsigned int max_id = UINT_MAX) const;
 
     typedef std::vector<ScanEdge*>::iterator edge_iterator;
     typedef std::vector<ScanEdge*>::const_iterator const_edge_iterator;
