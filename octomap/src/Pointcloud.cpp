@@ -321,6 +321,8 @@ namespace octomap {
     int points_count = 0;     // Total number of points
     bool data_ascii = false;  // Flag for ASCII data type
     bool header_read = false; // Flag to indicate header parsing completion
+    std::vector<std::string> fields; // Names of the fields of each point
+    std::vector<int> counts;         // Number of values of each field
 
     // Parse the header line by line
     while (std::getline(s, line)) {
@@ -328,12 +330,13 @@ namespace octomap {
         // Skip VERSION field (not used in this implementation)
         continue;
       } else if (line.find("FIELDS") == 0) {
-        // Parse FIELDS to ensure only x, y, z are present
+        // Parse FIELDS to locate x, y, z. Other fields are skipped.
         std::stringstream ss(line);
         std::string word;
         ss >> word; // Skip "FIELDS"
         std::string field;
         while (ss >> field) {
+          fields.push_back(field);
           if (field != "x" && field != "y" && field != "z") {
             OCTOMAP_WARNING("readPCD: Unsupported field in PCD file: %s\n",
                             field.c_str());
@@ -346,8 +349,17 @@ namespace octomap {
         // Skip TYPE (assume float)
         continue;
       } else if (line.find("COUNT") == 0) {
-        // Skip COUNT (assume 1 element per field)
-        continue;
+        // Read the number of values of each field (1 if not given)
+        std::stringstream ss(line);
+        std::string word;
+        ss >> word; // Skip "COUNT"
+        int count;
+        while (ss >> count) {
+          if (count < 1) {
+            throw std::runtime_error("readPCD: Invalid COUNT in PCD header.");
+          }
+          counts.push_back(count);
+        }
       } else if (line.find("WIDTH") == 0) {
         // Read width
         std::stringstream ss(line);
@@ -392,6 +404,29 @@ namespace octomap {
           "readPCD: Incomplete or missing header in PCD data.");
     }
 
+    // Without FIELDS, assume that each point is x y z
+    if (fields.empty()) {
+      fields.push_back("x");
+      fields.push_back("y");
+      fields.push_back("z");
+    }
+    const char* const coord_names[3] = {"x", "y", "z"};
+    bool coord_found[3] = {false, false, false};
+    size_t coord_column[3] = {0, 0, 0};
+    size_t num_columns = 0; // Number of values of each point
+    for (size_t i = 0; i < fields.size(); ++i) {
+      for (unsigned int c = 0; c < 3; ++c) {
+        if (!coord_found[c] && fields[i] == coord_names[c]) {
+          coord_found[c] = true;
+          coord_column[c] = num_columns;
+        }
+      }
+      num_columns += (i < counts.size()) ? counts[i] : 1;
+    }
+    if (!coord_found[0] || !coord_found[1] || !coord_found[2]) {
+      throw std::runtime_error("readPCD: PCD data needs the fields x, y and z.");
+    }
+
     // Calculate points_count if not provided but width and height are
     if (points_count == 0 && width > 0 && height > 0) {
       points_count = width * height;
@@ -403,9 +438,16 @@ namespace octomap {
     // Read ASCII point data
     if (data_ascii) {
       this->points.reserve(points_count); // Pre-allocate space for efficiency
-      float x, y, z;
+      point3d p;
+      std::string skipped;
       for (int i = 0; i < points_count; ++i) {
-        if (!(s >> x >> y >> z)) {
+        for (size_t j = 0; j < num_columns && s; ++j) {
+          if (j == coord_column[0]) s >> p.x();
+          else if (j == coord_column[1]) s >> p.y();
+          else if (j == coord_column[2]) s >> p.z();
+          else s >> skipped;
+        }
+        if (!s) {
           if (s.eof()) {
             OCTOMAP_WARNING("readPCD: End of stream reached before reading all "
                             "%d points.\n",
@@ -416,7 +458,7 @@ namespace octomap {
                 "readPCD: Error reading point data from PCD stream.");
           }
         }
-        this->push_back(x, y, z); // Add point to the Pointcloud
+        this->push_back(p); // Add point to the Pointcloud
       }
     } else {
       throw std::runtime_error("readPCD: Binary PCD files are not supported in "
