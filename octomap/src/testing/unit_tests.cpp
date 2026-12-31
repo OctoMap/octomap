@@ -407,6 +407,27 @@ int main(int argc, char** argv) {
     EXPECT_FLOAT_EQ (0.025, p_inv.z());
 
   // ------------------------------------------------------------
+  } else if (test_name == "GetNormals") {
+    OcTree tree (0.1);
+    point3d query (0.05f, 0.05f, 0.05f);
+    // a wall: the voxels at lower x than the query voxel are occupied, all others are free
+    for (int x=-1; x<=1; x++)
+      for (int y=-1; y<=1; y++)
+        for (int z=-1; z<=1; z++) {
+          point3d p (query.x() + (float) x*0.1f, query.y() + (float) y*0.1f, query.z() + (float) z*0.1f);
+          tree.updateNode(p, x < 0);
+        }
+    std::vector<point3d> normals;
+    EXPECT_TRUE (tree.getNormals(query, normals));
+    // the wall cuts 4 of the 8 neighboring cubes, with 2 triangles each
+    EXPECT_EQ (normals.size(), 8u);
+    for (size_t i=0; i<normals.size(); i++) {
+      EXPECT_FLOAT_EQ (normals[i].x(), 1.0);
+      EXPECT_FLOAT_EQ (normals[i].y(), 0.0);
+      EXPECT_FLOAT_EQ (normals[i].z(), 0.0);
+    }
+
+  // ------------------------------------------------------------
   } else {
     std::cerr << "Invalid test name specified: " << test_name << std::endl;
     return 1;
