@@ -208,9 +208,7 @@ namespace octomap {
             }
           }
         } else { // user set a maxrange and length is above
-          point3d direction = (p - origin).normalized ();
-          point3d new_end = origin + direction * (float) maxrange;
-          if (this->computeRayKeys(origin, new_end, *keyray)){
+          if (computeTruncatedRayKeys(origin, p, maxrange, *keyray)){
 #ifdef _OPENMP
             #pragma omp critical (free_insert)
 #endif
@@ -235,15 +233,11 @@ namespace octomap {
           }
         } // end if in BBX and not maxrange
 
-        // truncate the end point to the max range if the max range is exceeded
-        point3d new_end = p;
-        if ((maxrange >= 0.0) && ((p - origin).norm() > maxrange)) {
-          const point3d direction = (p - origin).normalized();
-          new_end = origin + direction * (float) maxrange;
-        }
+        const bool truncated = (maxrange >= 0.0) && ((p - origin).norm() > maxrange);
 
         // update freespace, break as soon as bbx limit is reached
-        if (this->computeRayKeys(origin, new_end, *keyray)){
+        if (truncated ? computeTruncatedRayKeys(origin, p, maxrange, *keyray)
+                      : this->computeRayKeys(origin, p, *keyray)){
           for(KeyRay::iterator it=keyray->begin(); it != keyray->end(); it++) {
             if (inBBX(*it)) {
 #ifdef _OPENMP
@@ -868,14 +862,31 @@ namespace octomap {
   }
 
   template <class NODE> bool
+  OccupancyOcTreeBase<NODE>::computeTruncatedRayKeys(const point3d& origin, const point3d& end,
+                                                     double maxrange, KeyRay& ray) const {
+    const point3d new_end = origin + (end - origin).normalized() * (float) maxrange;
+    if (!this->computeRayKeys(origin, new_end, ray))
+      return false;
+
+    const OcTreeKey new_end_key = this->coordToKey(new_end);
+    OcTreeKey end_key;
+    if (!this->coordToKeyChecked(end, end_key) || end_key != new_end_key)
+      ray.addKey(new_end_key);
+    return true;
+  }
+
+  template <class NODE> bool
   OccupancyOcTreeBase<NODE>::insertRay(const point3d& origin, const point3d& end, double maxrange, bool lazy_eval)
   {
     // cut ray at maxrange
     if ((maxrange > 0) && ((end - origin).norm () > maxrange))
       {
-        point3d direction = (end - origin).normalized ();
-        point3d new_end = origin + direction * (float) maxrange;
-        return integrateMissOnRay(origin, new_end,lazy_eval);
+        KeyRay& ray = this->keyrays.at(0);
+        if (!computeTruncatedRayKeys(origin, end, maxrange, ray))
+          return false;
+        for (KeyRay::iterator it = ray.begin(); it != ray.end(); ++it)
+          updateNode(*it, false, lazy_eval);
+        return true;
       }
     // insert complete ray
     else
