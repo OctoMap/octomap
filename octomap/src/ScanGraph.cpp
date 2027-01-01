@@ -610,7 +610,7 @@ namespace octomap {
     
     for (ScanGraph::const_iterator it = this->begin(); it != this->end(); it++) {
       retval += (*it)->scan->size();
-      if ((max_id > 0) && ((*it)->id == max_id)) break;
+      if ((*it)->id == max_id) break;
     }
     return retval;
   }

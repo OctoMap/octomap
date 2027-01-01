@@ -191,6 +191,14 @@ int main(int argc, char** argv) {
     // not really meaningful, see better test in "test_scans.cpp"
     ScanGraph graph;
     EXPECT_TRUE (graph.readBinary("test.graph"));
+
+    Pointcloud* second_scan = new Pointcloud();
+    second_scan->push_back(1.0f, 0.0f, 0.0f);
+    graph.addNode(second_scan, Pose6D());
+    const size_t first_scan_size = (*graph.begin())->scan->size();
+    EXPECT_EQ (graph.getNumPoints(0), first_scan_size);
+    EXPECT_EQ (graph.getNumPoints(1), first_scan_size + 1);
+    EXPECT_EQ (graph.getNumPoints(), first_scan_size + 1);
   // ------------------------------------------------------------
 
   } else if (test_name == "OcTreeStructure") {
