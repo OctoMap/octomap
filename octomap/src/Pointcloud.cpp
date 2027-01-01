@@ -123,8 +123,10 @@ namespace octomap {
   void Pointcloud::calcBBX(point3d& lowerBound, point3d& upperBound) const {
     float min_x, min_y, min_z;
     float max_x, max_y, max_z;
-    min_x = min_y = min_z = 1e6;
-    max_x = max_y = max_z = -1e6;
+    // Preserve the existing bounds for an empty point cloud.
+    const float initial = points.empty() ? 1e6f : std::numeric_limits<float>::max();
+    min_x = min_y = min_z = initial;
+    max_x = max_y = max_z = -initial;
 
     float x,y,z;
 

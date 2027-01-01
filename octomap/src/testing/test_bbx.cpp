@@ -5,6 +5,15 @@
 using namespace octomap;
 
 int main(int /*argc*/, char** /*argv*/) {
+  // A point cloud can lie entirely beyond one million on either side of an axis.
+  Pointcloud distant;
+  distant.push_back(2000000.f, -3000000.f, -2.f);
+  distant.push_back(3000000.f, -4000000.f, 2.f);
+  point3d lower, upper;
+  distant.calcBBX(lower, upper);
+  EXPECT_EQ(lower, point3d(2000000.f, -4000000.f, -2.f));
+  EXPECT_EQ(upper, point3d(3000000.f, -3000000.f, 2.f));
+
   const float resolution = 0.2f;
   OcTree tree(resolution);
 
