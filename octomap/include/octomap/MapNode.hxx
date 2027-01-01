@@ -86,8 +86,7 @@ namespace octomap {
 
   template <class TREETYPE>
   bool MapNode<TREETYPE>::readMap(std::string filename){
-  	if(node_map != 0)
-  		delete node_map;
+    delete node_map;
 
     node_map = new TREETYPE(0.05);
     return node_map->readBinary(filename);

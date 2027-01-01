@@ -43,10 +43,7 @@ namespace octomap {
 
 
   ScanNode::~ScanNode(){
-    if (scan != NULL){
-      delete scan;
-      scan = NULL;
-    }
+    delete scan;
   }
 
   std::ostream& ScanNode::writeBinary(std::ostream &s) const {
