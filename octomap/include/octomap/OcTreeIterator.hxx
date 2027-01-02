@@ -366,6 +366,7 @@
             // coordinates invalid, set to end iterator
             this->tree = NULL;
             this->maxDepth = 0;
+            this->stack.pop();  // drop the root, end iterators have an empty stack
           } else{  // else: keys are generated and stored
 
             // advance from root to next valid leaf in bbx:

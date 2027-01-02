@@ -421,6 +421,11 @@ int main(int argc, char** argv) {
   // test tree with one node:
   OcTree simpleTree(0.01);
   simpleTree.updateNode(point3d(10, 10, 10), 5.0f);
+  // a bounding box outside of the coordinate range of the tree has no leafs:
+  EXPECT_TRUE(simpleTree.begin_leafs_bbx(point3d(0, 0, 0), point3d(1000, 1000, 1000)) == simpleTree.end_leafs_bbx());
+  EXPECT_TRUE(simpleTree.begin_leafs_bbx(point3d(-1000, 0, 0), point3d(20, 20, 20)) == simpleTree.end_leafs_bbx());
+  // the same box within the range still finds the node:
+  EXPECT_FALSE(simpleTree.begin_leafs_bbx(point3d(0, 0, 0), point3d(20, 20, 20)) == simpleTree.end_leafs_bbx());
   for(OcTree::leaf_iterator it = simpleTree.begin_leafs(maxDepth), end=simpleTree.end_leafs(); it!= end; ++it) {
     std::cout << it.getDepth() << " " << " "<<it.getCoordinate()<< std::endl;
   }
