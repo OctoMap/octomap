@@ -425,6 +425,27 @@ int main(int argc, char** argv) {
     std::cout << it.getDepth() << " " << " "<<it.getCoordinate()<< std::endl;
   }
 
+  // pruned node covering the keys 32768..32771 in each dimension:
+  OcTree prunedTree(0.1);
+  for (unsigned short x = 0; x < 4; ++x)
+    for (unsigned short y = 0; y < 4; ++y)
+      for (unsigned short z = 0; z < 4; ++z)
+        prunedTree.setNodeValue(OcTreeKey(32768 + x, 32768 + y, 32768 + z), 1.0f);
+  EXPECT_EQ(prunedTree.getNumLeafNodes(), 1);
+
+  // one voxel wide boxes moving over the node along each axis, only boxes that overlap it contain a leaf:
+  for (unsigned int dim = 0; dim < 3; ++dim){
+    for (unsigned short k = 32766; k < 32774; ++k){
+      OcTreeKey key(32769, 32769, 32769);
+      key[dim] = k;
+      size_t leafs_in_bbx = 0;
+      for(OcTree::leaf_bbx_iterator it = prunedTree.begin_leafs_bbx(key, key), end=prunedTree.end_leafs_bbx(); it!= end; ++it)
+        leafs_in_bbx++;
+      size_t expected = (k >= 32768 && k < 32772) ? 1 : 0;
+      EXPECT_EQ(leafs_in_bbx, expected);
+    }
+  }
+
 
   std::cout << "Tests successful\n";
 
