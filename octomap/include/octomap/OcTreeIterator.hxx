@@ -436,15 +436,17 @@
         typename iterator_base<NodeType>::StackElement s;
         s.depth = top.depth +1;
         key_type center_offset_key = this->tree->tree_max_val >> s.depth;
+        // a child covers the keys [key - center_offset_key, key + max_offset_key]
+        key_type max_offset_key = center_offset_key > 0 ? center_offset_key - 1 : 0;
         // push on stack in reverse order
         for (int i=7; i>=0; --i) {
           if (this->tree->nodeChildExists(top.node, i)) {
             computeChildKey(i, center_offset_key, top.key, s.key);
 
             // overlap of query bbx and child bbx?
-            if ((minKey[0] <= (s.key[0] + center_offset_key)) && (maxKey[0] >= (s.key[0] - center_offset_key))
-                && (minKey[1] <= (s.key[1] + center_offset_key)) && (maxKey[1] >= (s.key[1] - center_offset_key))
-                && (minKey[2] <= (s.key[2] + center_offset_key)) && (maxKey[2] >= (s.key[2] - center_offset_key)))
+            if ((minKey[0] <= (s.key[0] + max_offset_key)) && (maxKey[0] >= (s.key[0] - center_offset_key))
+                && (minKey[1] <= (s.key[1] + max_offset_key)) && (maxKey[1] >= (s.key[1] - center_offset_key))
+                && (minKey[2] <= (s.key[2] + max_offset_key)) && (maxKey[2] >= (s.key[2] - center_offset_key)))
             {
               s.node = this->tree->getNodeChild(top.node, i);
               this->stack.push(s);
